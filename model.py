@@ -171,8 +171,44 @@ def count_parameters(model):
         if p.requires_grad
     )
 
-# Step 5 - train_one_epoch (not yet solved)
-# TODO: implement
+# Step 5 - train_one_epoch
+def train_one_epoch(model, loader, loss_fn, optimizer):
+    # TODO: model.train(); per batch: zero_grad, forward, loss, backward, step; return mean batch loss.
+    model.train()
+
+    total_loss = 0.0
+    correct = 0
+    total = 0
+
+    for images, label in loader:
+
+        # Forward propagation
+        output = model(images)
+
+        #calculate loss
+        loss = loss_fn(output, label)
+
+        # Reset gradients
+        optimizer.zero_grad()
+
+        # Backpropagation
+        loss.backward()
+
+        # Update weights
+        optimizer.step()
+
+        #calculate loss and energy
+        total_loss += loss.item() * images.size(0)
+
+        prediction = output.argmax(dim=1)
+        correct += (prediction == label).sum().item()
+        total += label.size(0)
+
+
+    avg_loss = total_loss / total
+    accuracy = correct / total
+
+    return avg_loss
 
 # Step 6 - evaluate (not yet solved)
 # TODO: implement
