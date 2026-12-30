@@ -142,8 +142,34 @@ def make_loaders(data, batch_size=64, val_size=2000, seed=42):
         )
     }
 
-# Step 4 - MLP (not yet solved)
-# TODO: implement
+# Step 4 - MLP
+class MLP(nn.Module):
+    def __init__(self, hidden1=300, hidden2=100, n_classes=10):
+        super().__init__()
+        # TODO: fc1 (784 -> hidden1), fc2 (hidden1 -> hidden2), out (hidden2 -> n_classes)
+        self.fc1 = nn.Linear(784, hidden1)
+        self.fc2 = nn.Linear(hidden1, hidden2)
+        self.out = nn.Linear(hidden2, n_classes)
+
+    def forward(self, x):
+        # TODO: flatten, ReLU after fc1 and fc2, return logits
+        x = x.view(x.size(0), -1) # flatten
+        # Linear(784, hidden1) -> ReLU -> Linear(hidden1, hidden2) -> ReLU -> Linear(hidden2, n_classes)
+        x = self.fc1(x) 
+        x = F.relu(x)
+        x = self.fc2(x)
+        x = F.relu(x)
+        x = self.out(x)
+
+        return x
+
+def count_parameters(model):
+    # TODO: number of trainable parameters as an int
+    return sum(
+        p.numel()
+        for p in model.parameters()
+        if p.requires_grad
+    )
 
 # Step 5 - train_one_epoch (not yet solved)
 # TODO: implement
