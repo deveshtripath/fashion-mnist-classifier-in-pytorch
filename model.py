@@ -70,11 +70,77 @@ def load_fashion_mnist(n_train=10000, n_test=2000):
         "y_test": y_test
     }
 
-# Step 2 - FashionDataset (not yet solved)
-# TODO: implement
+# Step 2 - FashionDataset
+class FashionDataset(Dataset):
+    def __init__(self, X, y, mean=0.2860, std=0.3530):
+        # TODO: store X, y, mean, std
+        self.X = X
+        self.y = y
+        self.mean = mean
+        self.std = std
 
-# Step 3 - make_loaders (not yet solved)
-# TODO: implement
+    def __len__(self):
+        return len(self.X)
+
+    def __getitem__(self, i):
+        # TODO: ((X[i] - mean) / std, y[i])
+        norm = (self.X[i] - self.mean) / self.std
+        return (norm, self.y[i])
+
+# Step 3 - make_loaders
+def make_loaders(data, batch_size=64, val_size=2000, seed=42):
+    # TODO: last val_size training images -> validation; seeded shuffled train loader; return loaders + sizes.
+    X_train = data["X_train"]
+    y_train = data["y_train"]
+
+    X_test = data["X_test"]
+    y_test = data["y_test"]
+
+    #split the data into train and validation 
+    X_train_split = X_train[:-val_size]
+    y_train_split = y_train[:-val_size]
+
+    X_val = X_train[-val_size:]
+    y_val = y_train[-val_size:]
+
+    # Create Dataset objects
+    train_data = FashionDataset(X_train_split, y_train_split)
+    val_data = FashionDataset(X_val, y_val)
+    test_data = FashionDataset(X_test, y_test)
+
+    #random generator for Reproduction
+    generator = torch.Generator().manual_seed(seed)
+
+    #Dataloader
+    train_loader = DataLoader(
+        train_data,
+        batch_size=batch_size,
+        shuffle=True,
+        generator=generator
+    )
+
+    val_loader = DataLoader(
+        val_data,
+        batch_size=batch_size,
+        shuffle=False,
+    )
+
+    test_loader = DataLoader(
+        test_data,
+        batch_size=batch_size,
+        shuffle=False,
+    )
+
+    return {
+        "train":train_loader,
+        "val":val_loader,
+        "test":test_loader,
+        "sizes":(
+            len(train_data),
+            len(val_data),
+            len(test_data)
+        )
+    }
 
 # Step 4 - MLP (not yet solved)
 # TODO: implement
