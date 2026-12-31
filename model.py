@@ -210,8 +210,38 @@ def train_one_epoch(model, loader, loss_fn, optimizer):
 
     return avg_loss
 
-# Step 6 - evaluate (not yet solved)
-# TODO: implement
+# Step 6 - evaluate
+def evaluate(model, loader, loss_fn):
+    # TODO: eval mode + no_grad; return (mean loss over examples, accuracy) as floats.
+
+    model.eval()
+
+    total_loss = 0.0
+    correct = 0
+    total = 0
+
+    with torch.no_grad():
+        for images, labels in loader:
+            
+            # Forward propagation
+            outputs = model(images)
+
+            # Calculate batch loss
+            loss = loss_fn(outputs, labels)
+
+            # Accumulate summed loss
+            total_loss += loss.item() * images.size(0)
+
+            # Calculate correct predictions
+            predictions = outputs.argmax(dim=1)
+            correct += (predictions == labels).sum().item()
+            total += labels.size(0)
+
+
+    avg_loss = total_loss / total
+    accuracy = correct / total
+
+    return float(avg_loss), float(accuracy)
 
 # Step 7 - fit (not yet solved)
 # TODO: implement
